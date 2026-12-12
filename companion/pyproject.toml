@@ -58,7 +58,8 @@ target-version = "py314"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP"]
+select = ["E", "F", "W", "I", "B", "UP", "RUF100"]
 # UP042 (StrEnum) would change what str() of a member gives; UP047 only
-# respells generics.
+# respells generics. RUF100: a `# noqa` that suppresses nothing is an
+# error, so one left behind when its rule is not enabled cannot sit there.
 ignore = ["E501", "UP007", "UP045", "UP042", "UP047"]

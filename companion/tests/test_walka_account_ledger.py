@@ -698,7 +698,7 @@ def test_many_threads_lose_no_entry(tmp_path, monkeypatch):
             for n in range(6):
                 key = walk_key(f"walk-{who}-{n}", 1795210200 + n)
                 book.change(lambda b, key=key: ledger.note_walks(b, ORIGIN, ANNA, {key: dict(THERE)}))
-        except BaseException as exc:  # noqa: BLE001 - told to the test below
+        except BaseException as exc:  # told to the test below, not lost in the thread
             failures.append(exc)
 
     def read() -> None:
@@ -706,7 +706,7 @@ def test_many_threads_lose_no_entry(tmp_path, monkeypatch):
             book = Ledger(tmp_path)
             for _ in range(60):
                 assert account_of(book.read())["sending"] is True
-        except BaseException as exc:  # noqa: BLE001
+        except BaseException as exc:  # told to the test below, not lost in the thread
             failures.append(exc)
 
     threads = [threading.Thread(target=write, args=(who,)) for who in range(8)]
