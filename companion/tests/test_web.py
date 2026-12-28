@@ -292,6 +292,26 @@ def test_index_page_and_unknown_routes(rig: Rig):
 
 # ---- nothing that moves a belt ---------------------------------------------------------------
 #
+def test_the_safety_notice_is_confirmed_by_the_page_and_by_nobody_else(rig: Rig):
+    from walka.app import SAFETY_VERSION
+
+    async def scenario(client: TestClient):
+        async def confirmed() -> bool:
+            return (await (await client.get("/api/state")).json())["setup"]["safety_confirmed"]
+
+        yes = json.dumps({"version": SAFETY_VERSION})
+        evil = {"Origin": "http://evil.example.com", **JSON}
+        assert (await client.post("/api/safety/confirm", data=yes, headers=evil)).status == 403
+        assert (await client.post("/api/safety/confirm", data=yes, headers={"Content-Type": "text/plain"})).status == 415
+        for wrong in ({}, {"version": SAFETY_VERSION + 1}, {"version": "2"}):
+            assert (await post(client, "/api/safety/confirm", wrong)).status == 400
+        assert not await confirmed()
+        assert (await post(client, "/api/safety/confirm", {"version": SAFETY_VERSION})).status == 200
+        assert await confirmed()
+
+    serve(rig, scenario)
+
+
 # Versions up to 0.6 had a manual session, STOP, Resume and a disclaimer to
 # accept before a belt was moved. None of that is here to be asked for.
 

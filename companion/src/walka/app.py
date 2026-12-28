@@ -46,6 +46,13 @@ GAME_FILE_EVERY_S = 5.0  # how often the game's saved files are looked at
 STALE_DATA_S = 5.0  # treadmill data older than this is not trusted
 MOVING_KMH = 0.05  # a belt reporting more than this is moving
 STATE_FILE = "state.json"
+
+# The version of DISCLAIMER.md whose short form - the safety notice, before
+# anything else on the dashboard - has to be confirmed. It goes up with the
+# "Version ..." at the end of that page, and with data-version in index.html,
+# and then everybody is asked once more.
+SAFETY_VERSION = 2
+
 # A lost treadmill is listened for (advertisements only, never a connection
 # attempt). Heard again after at least this long without a word, it was
 # switched off and on: Walka connects. One that keeps advertising - in
@@ -852,6 +859,24 @@ class App:
                 self._system_units = None
         return self._system_units
 
+    def safety_is_confirmed(self) -> bool:
+        """Has the safety notice, as it is now, been confirmed on this computer?"""
+        kept = self._state.get("safety")
+        version = kept.get("version") if isinstance(kept, dict) else None
+        return type(version) is int and version >= SAFETY_VERSION
+
+    def confirm_safety(self, version: int) -> None:
+        """The tick under the safety notice: which version of it was on the
+        page, and when. It is kept on this computer and sent nowhere.
+        Recording does not ask for it: a walk is written down with or
+        without. (The page says which version it showed: one left open while
+        Walka was updated still has the words of the version before.)"""
+        if type(version) is not int or not 1 <= version <= SAFETY_VERSION:
+            raise ValueError(f"no such version of the safety notice: {version!r}")
+        if not self.safety_is_confirmed():
+            self._state["safety"] = {"version": version, "confirmed_at": int(self.wall())}
+            self._save_state()
+
     def profile_is_set(self) -> bool:
         """Has the walker's body profile been entered? Defaults do not count
         until they are saved from the dashboard."""
@@ -921,7 +946,12 @@ class App:
                 cannot_install=self.cannot_install_update(),
                 self_update=self._this_install()[0] is not None,
             ),
-            "setup": {"profile_set": self.profile_is_set(), "system_units": self.system_units()},
+            "setup": {
+                "profile_set": self.profile_is_set(),
+                "system_units": self.system_units(),
+                "safety_confirmed": self.safety_is_confirmed(),
+                "safety_version": SAFETY_VERSION,
+            },
             "config": self.config.to_dict(),
             "events": list(self.events)[:30],
             "journey": self.journeys.summary(),

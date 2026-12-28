@@ -57,7 +57,8 @@ not, what is yours to check, and what its authors do not promise.
 ## It is your decision
 
 By downloading, installing or using Walka you accept that you do so at your
-own risk. Whether walking at a desk while playing is safe for you, for your
+own risk. (The dashboard asks you to confirm a short form of this page once,
+before anything else, and once more if this page comes to say something new.) Whether walking at a desk while playing is safe for you, for your
 treadmill and for the room you do it in is for you to decide - and so is
 whether to let anyone else do it on your equipment.
 

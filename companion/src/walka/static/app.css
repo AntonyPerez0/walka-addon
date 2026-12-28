@@ -2851,6 +2851,10 @@ input[type="checkbox"] {
 /* ---- the first-run guide ---------------------------------------------------------------
  * On a new install it is the whole screen: the rest of the page is not drawn
  * until it is finished or skipped. One card, one step at a time. */
+body[data-safety="1"] .chrome,
+body[data-safety="1"] .dock,
+body[data-safety="1"] main,
+body[data-safety="1"] #welcome,
 body[data-welcome="1"] .chrome,
 body[data-welcome="1"] .dock,
 body[data-welcome="1"] main {
@@ -2951,6 +2955,9 @@ body[data-welcome="1"] main {
   margin: 0;
   padding-left: 22px;
   list-style: decimal;
+}
+.wz-points {
+  list-style: disc;
 }
 .wz-list li::marker {
   color: var(--ink-3);

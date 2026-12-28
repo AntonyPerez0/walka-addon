@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from walka.app import App
+from walka.app import SAFETY_VERSION, App
 from walka.config import Config
 from walka.treadmill.simulated import SimulatedTreadmill
 from walka.treadmill_check import CheckState
@@ -160,8 +160,60 @@ def test_the_network_heart_rate_port_is_no_number_of_steps(browser_ready, tmp_pa
     assert shown and "steps" not in shown
 
 
+SHOWN = (
+    "((id) => !!(document.getElementById(id) && document.getElementById(id).checkVisibility()))"
+)
+
+
+@pytest.mark.parametrize("new_install", [True, False])
+def test_the_safety_notice_comes_before_anything_else_and_once(browser_ready, tmp_path, new_install):
+    look = f"[{SHOWN}('safety'), {SHOWN}('welcome'), {SHOWN}('main')]"
+    behind = "welcome" if new_install else "main"
+    steps = [
+        ("first", until(f"{SHOWN}('safety')", look)),
+        ("not without the tick", "document.getElementById('safety-go').click(); await new Promise((r) => setTimeout(r, 700));"
+                                 f"return [document.getElementById('safety-go').disabled, {SHOWN}('safety')];"),
+        ("the guide's address is no way round it", "location.hash = '#welcome'; await new Promise((r) => setTimeout(r, 700));"
+                                                   f"const seen = {look}; location.hash = '#live'; return seen;"),
+        ("then", "document.getElementById('safety-tick').click(); document.getElementById('safety-go').click();"
+                 + until(f"{SHOWN}('{behind}') && !{SHOWN}('safety')", look)),
+    ]  # fmt: skip
+    with Served(tmp_path) as served:
+        served.app.config.welcome_done = not new_install
+        out = served.look(tmp_path, steps)
+        again = served.look(tmp_path, [("again", until(f"{SHOWN}('{behind}')", look))])["again"]
+        assert served.app.safety_is_confirmed()
+    assert out["first"] == [True, False, False]
+    assert out["not without the tick"] == [True, True]
+    assert out["the guide's address is no way round it"] == [True, False, False]
+    assert out["then"] == again == [False, new_install, not new_install]
+
+
+def test_a_page_left_open_over_an_update_is_loaded_anew_for_new_words(browser_ready, tmp_path, monkeypatch):
+    """... once: if the words are still the old ones, they are shown, and noted as the old ones."""
+    monkeypatch.setattr("walka.app.SAFETY_VERSION", SAFETY_VERSION + 1)
+    steps = [
+        ("loaded", until("sessionStorage.getItem('walka-safety') && performance.getEntriesByType('navigation')[0].type === 'reload'"
+                         f" && {SHOWN}('safety')", "sessionStorage.getItem('walka-safety')")),
+        ("ticked", "document.getElementById('safety-tick').click(); document.getElementById('safety-go').click();"
+                   + until(f"!{SHOWN}('safety')", f"{SHOWN}('safety')")),
+    ]  # fmt: skip
+    with Served(tmp_path) as served:
+        # (The page is loaded anew by itself, which would cut a step short: the steps begin after that.)
+        code = DRIVER.replace("await page.goto(url);", "await page.goto(url); await page.waitForTimeout(2500);")
+        (tmp_path / "late.cjs").write_text(code, "utf-8")
+        done = subprocess.run([NODE, str(tmp_path / "late.cjs"), f"http://127.0.0.1:{served.port}/", "en-US", json.dumps(steps)],
+                              capture_output=True, text=True, timeout=120)  # fmt: skip
+        assert done.returncode == 0, done.stderr
+        out = json.loads(done.stdout)
+        assert out == {"loaded": str(SAFETY_VERSION + 1), "ticked": False}  # nobody is kept out by it
+        assert served.app._state["safety"]["version"] == SAFETY_VERSION
+        assert not served.app.safety_is_confirmed()
+
+
 def test_reopening_the_guide_shows_the_units_that_are_set(browser_ready, tmp_path):
     with Served(tmp_path) as served:
+        served.app.confirm_safety(SAFETY_VERSION)
         served.app.config.units = "kmh"
         served.app.config.welcome_done = True
         served.app.system_units = lambda: "mph"
@@ -220,7 +272,7 @@ def test_numbers_on_one_line_are_written_one_way(browser_ready, tmp_path):
 
 def test_the_settings_boxes_write_numbers_the_browsers_way(browser_ready, tmp_path):
     steps = [
-        ("values", until("[...document.querySelectorAll('#view-settings input')].some((i) => i.value)",
+        ("values", until("[...document.querySelectorAll('#view-settings input[type=text]')].some((i) => i.value)",
                          "[...document.querySelectorAll('#view-settings input')].map((i) => i.value)")),
     ]  # fmt: skip
     with Served(tmp_path) as served:

@@ -41,8 +41,10 @@ are under [On a Mac](#on-a-mac) - and the rest is the same.*
    **More info**, then **Run anyway**. (Walka is not signed by a company,
    so Windows does not recognise it yet. It does not mean that anything
    was found: see [Is the download safe?](#is-the-download-safe))
-3. **Follow the setup guide.** The first time Walka opens, it takes you
-   through setting up one step at a time (units, the treadmill, your weight
+3. **Read the safety notice, and follow the setup guide.** The first time
+   Walka opens, it shows a short form of the [disclaimer](../DISCLAIMER.md)
+   and asks you to confirm it, once. That is kept on your computer and sent
+   nowhere. Then it takes you through setting up one step at a time (units, the treadmill, your weight
    and height, the game addon, and - optional - a heart-rate sensor).
    Afterwards "Getting started" on the dashboard ticks off what is left:
    * **Connect the treadmill:** switch it on and close its own phone app

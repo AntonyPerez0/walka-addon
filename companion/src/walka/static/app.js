@@ -10,6 +10,7 @@ import { OFFLINE, describe, health, staleHealth } from "./status.js";
 import { initLive, updateLive } from "./live.js";
 import { historyUnitsChanged, initHistory, updateHistory } from "./history.js";
 import { initSettings, settingsUnitsChanged, updateSettings } from "./settings.js";
+import { initSafety, updateSafety } from "./safety.js";
 import { initShare, shareUnitsChanged, updateShare } from "./share.js";
 import { updateFeet } from "./walkaaccount.js";
 import { initWelcome, updateWelcome } from "./welcome.js";
@@ -151,7 +152,7 @@ function render() {
   // A snapshot from before the companion went silent says nothing about now.
   const links = s ? (online ? health(s) : staleHealth(s)) : null;
   updateChrome(s, summary, links, online);
-  updateWelcome(s, links, online);
+  if (!updateSafety(s, online)) updateWelcome(s, links, online);
   if (view === "live") updateLive(s, summary, links, online);
   else if (s && view === "history") updateHistory(s);
   else if (s && view === "settings") updateSettings(s, links);
@@ -256,6 +257,7 @@ const onUnits = (units) => {
   unitsChanged(units);
 };
 initSettings({ onUnits });
+initSafety({ after: render });
 initWelcome({ onUnits });
 
 window.addEventListener("hashchange", route);

@@ -939,6 +939,55 @@ def test_the_snapshot_says_whether_the_first_run_guide_is_due_and_which_units_to
     assert rig.app.snapshot()["config"]["welcome_done"] is True
 
 
+def test_the_safety_notice_is_confirmed_once_and_kept(rig: Rig):
+    from walka.app import SAFETY_VERSION
+
+    app = rig.app
+    assert app.snapshot()["setup"]["safety_confirmed"] is False  # a new install, or one from before there was a notice
+    app.confirm_safety(SAFETY_VERSION)
+    assert app.snapshot()["setup"]["safety_confirmed"] is True
+    kept = json.loads((app.data_dir / "state.json").read_text("utf-8"))["safety"]
+    assert kept == {"version": SAFETY_VERSION, "confirmed_at": int(rig.app.wall())}
+
+    again = App(Config(), app.data_dir, treadmill=SimulatedTreadmill(auto_run=False))
+    assert again.safety_is_confirmed()  # not asked again at the next start
+    again.confirm_safety(SAFETY_VERSION)
+    assert json.loads((app.data_dir / "state.json").read_text("utf-8"))["safety"] == kept  # the first yes stays
+
+    # Another version of the disclaimer asks once more; what is not a version is no yes.
+    for other in ({"version": SAFETY_VERSION - 1}, {"version": "2"}, {}, True, None):
+        again._state["safety"] = other
+        assert not again.safety_is_confirmed(), other
+
+    # What was not on any page is not noted, and an older page's words are noted as what they are.
+    for wrong in (0, SAFETY_VERSION + 1, "2", True, None, 1.0):
+        with pytest.raises(ValueError):
+            again.confirm_safety(wrong)
+    again.confirm_safety(SAFETY_VERSION - 1)
+    assert again._state["safety"]["version"] == SAFETY_VERSION - 1 and not again.safety_is_confirmed()
+
+
+def test_the_safety_notice_is_of_the_disclaimer_as_it_is():
+    from walka.app import SAFETY_VERSION
+
+    root = Path(__file__).resolve().parents[2]
+    assert f"*Version {SAFETY_VERSION} of this disclaimer" in (root / "DISCLAIMER.md").read_text("utf-8")
+    page = (root / "companion" / "src" / "walka" / "static" / "index.html").read_text("utf-8")
+    assert f'<section id="safety" class="welcome" data-version="{SAFETY_VERSION}"' in page
+
+
+def test_a_walk_is_recorded_whether_or_not_the_safety_notice_was_confirmed(rig: Rig):
+    async def scenario():
+        await rig.connect()
+        rig.treadmill.press_start()
+        await rig.run(120)
+
+    run(scenario())
+    assert not rig.app.safety_is_confirmed()
+    assert rig.app.snapshot()["treadmill"]["speed_kmh"] > 0
+    assert (rig.app.data_dir / "active-session.json").exists()
+
+
 def test_a_broken_locale_lookup_suggests_nothing(rig: Rig, monkeypatch):
     from walka import locale_units
 

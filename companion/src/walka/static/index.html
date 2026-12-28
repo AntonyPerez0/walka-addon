@@ -69,6 +69,31 @@
   Start the companion on your PC; the page reconnects by itself. <span id="offline-since"></span></p>
 </div>
 
+<!-- ============================================================= SAFETY NOTICE -->
+<!-- Once, before anything else (safety.js): the short form of DISCLAIMER.md. -->
+<section id="safety" class="welcome" data-version="2" aria-labelledby="safety-title" hidden>
+  <div class="wz-card">
+    <header class="wz-head">
+      <svg class="brand-mark" aria-hidden="true" width="32" height="32"><use href="#i-mark"/></svg>
+    </header>
+    <div class="wz-step">
+      <h2 id="safety-title" tabindex="-1">Before you walk</h2>
+      <ul class="wz-list wz-points">
+        <li><strong>Walka cannot stop the belt.</strong> Nor can it start it or change its speed: you do that at the treadmill itself. Keep its remote and stop button within reach, and use its safety key if it has one.</li>
+        <li><strong>Your eyes are on a game.</strong> Walking while you play takes more care than walking. Choose a slow speed, and do not do it when you are tired or have been drinking.</li>
+        <li><strong>Walka is not a safety device or a medical device.</strong> Its numbers are estimates, for interest only. If you are in any doubt about your health, ask a doctor first. Stop at once if you feel dizzy, faint or short of breath, or if anything hurts.</li>
+        <li><strong>Adults only.</strong> Keep children and pets away from the treadmill, and follow its own manual.</li>
+      </ul>
+      <p class="muted small">This is the short form. <a href="https://github.com/AntonyPerez0/walka-addon/blob/HEAD/DISCLAIMER.md" target="_blank" rel="noopener noreferrer">Read the disclaimer</a></p>
+      <label class="check"><input id="safety-tick" type="checkbox"><strong>I am 18 or older, I have read this, and I walk at my own risk.</strong><span class="help">Kept on this computer, with the date. It is not sent anywhere.</span></label>
+    </div>
+    <footer class="wz-foot">
+      <span class="wz-gap"></span>
+      <button class="btn primary" id="safety-go" type="button" disabled>Continue</button>
+    </footer>
+  </div>
+</section>
+
 <!-- ================================================================= FIRST RUN -->
 <!-- The first time Walka runs, this is all there is: one step at a time (welcome.js). -->
 <section id="welcome" class="welcome" aria-labelledby="wz-title" hidden>
