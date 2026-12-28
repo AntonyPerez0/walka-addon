@@ -22,10 +22,10 @@ else has a hand in that.
   then come back. Signing in makes a Walka account if you have none
   ([terms](https://walka.dev/terms/),
   [privacy](https://walka.dev/privacy/)). A Walka account's first step -
-  *I am 18 or older, and I have read the terms and the privacy page* - is
-  taken on [walka.dev/account/](https://walka.dev/account/): Walka does
-  not tick it for you, and until it is taken sending cannot be switched
-  on.
+  *I am 18 or older, I agree to the terms of use, and I have read the
+  privacy page* - is taken on
+  [walka.dev/account/](https://walka.dev/account/): Walka does not tick it
+  for you, and until it is taken sending cannot be switched on.
 * **Nothing is sent until you switch that on.** Signing in does not do
   it. *Send my walks to my Walka account...* asks first: it names the
   Walka account, says what goes and how many walks, and lets you choose -
