@@ -66,10 +66,10 @@ Bluetooth ([which treadmills work](docs/TREADMILLS.md)).
    * **Mac:** open the zip, then the **Walka** app in it. The first time,
      allow it under *System Settings → Privacy & Security → Open Anyway*.
      Details: [On a Mac](docs/INSTALL.md#on-a-mac).
-2. **Follow the setup guide** that opens the first time. It connects the
-   treadmill (switch it on, close its phone app, don't pair it in
-   Bluetooth settings), installs the game addon, and asks your weight and
-   height.
+2. **Confirm the safety notice and follow the setup guide** that open the
+   first time. The guide connects the treadmill (switch it on, close its
+   phone app, don't pair it in Bluetooth settings), installs the game
+   addon, and asks your weight and height.
 3. **Start the belt with the treadmill's own remote** and play. Walka
    records the walk by itself, with the game or without it. When you log
    out (or type `/reload`), the game saves which character you played, and

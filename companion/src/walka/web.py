@@ -276,6 +276,15 @@ def create_app(app: App) -> web.Application:
         app.update_config(await _body(request))
         return ok(config=app.config.to_dict())
 
+    @routes.post("/api/safety/confirm")
+    async def confirm_safety(request: web.Request) -> web.Response:
+        body = await _body(request)
+        try:
+            app.confirm_safety(body.get("version"))
+        except ValueError as exc:
+            return web.json_response({"ok": False, "error": str(exc)}, status=400)
+        return ok()
+
     # ---- history ---------------------------------------------------------------
     @routes.get("/api/sessions")
     async def sessions(request: web.Request) -> web.Response:
